@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a0910">
+<title>BeqaBakes — Send a cake in minutes.</title>
+<meta name="description" content="Fast gift. Real smile. Order in minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ── RESET ────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ── Brand System v2 — locked palette ── */
+  --cream-base:     #FFE3E9;   /* background / canvas             */
+  --pink-primary:   #F58BA6;   /* brand warmth — NEVER on CTAs    */
+  --rosewood:       #D16681;   /* SOLE action / CTA colour        */
+  --rosewood-deep:  #B5506A;   /* hover state for rosewood        */
+  --choc-brown:     #5C2C1D;   /* premium grounding               */
+  --blush-dust:     #F7D8DF;   /* UI surfaces / alt bg            */
+  --elegant-text:   #2E2E2E;   /* body copy / wordmark            */
+
+  /* ── Computed surfaces (dark background) ── */
+  --bg:             #180910;
+  --surface-1:      rgba(255,255,255,0.06);
+  --surface-2:      rgba(255,255,255,0.10);
+  --border-dim:     rgba(255,255,255,0.08);
+  --border-mid:     rgba(255,255,255,0.13);
+
+  /* ── Text on dark ── */
+  --text-100: #ffffff;
+  --text-70:  rgba(255,255,255,0.70);
+  --text-45:  rgba(255,255,255,0.42);
+  --text-25:  rgba(255,255,255,0.24);
+
+  /* ── Pink-on-dark tints (warmth only, never interactive) ── */
+  --pink-tint:   rgba(245,139,166,0.14);
+  --pink-border: rgba(245,139,166,0.22);
+
+  /* ── Rosewood-on-dark tints (CTA only) ── */
+  --rose-tint:   rgba(209,102,129,0.15);
+  --rose-border: rgba(209,102,129,0.32);
+  --rose-glow:   rgba(209,102,129,0.40);
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  font-family: 'Mulish', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 20px 60px;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── BACKGROUND ───────────────────────────────── */
+.bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 16% 14%, rgba(209,102,129,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 65% at 87% 78%, rgba(181,80,106,0.13) 0%, transparent 55%),
+    radial-gradient(ellipse 45% 45% at 50% 48%, rgba(245,139,166,0.06) 0%, transparent 60%),
+    linear-gradient(172deg, #1c0b12 0%, #290d1a 45%, #1a0910 100%);
+}
+.bg-noise {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.32;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* ── PETALS — pink warmth role ────────────────── */
+.petal {
+  position: fixed; border-radius: 50% 0 50% 0;
+  opacity: 0; pointer-events: none; z-index: 2;
+  animation: drift linear infinite;
+}
+@keyframes drift {
+  0%   { transform: translateY(105vh) rotate(0deg) scale(1);    opacity: 0; }
+  6%   { opacity: 0.40; }
+  88%  { opacity: 0.16; }
+  100% { transform: translateY(-8vh)  rotate(360deg) scale(0.8); opacity: 0; }
+}
+
+/* ── CARD ─────────────────────────────────────── */
+.card {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 414px;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 8px;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card > * { animation: rise 0.72s var(--ease-expo) both; }
+
+/* ── AVATAR ───────────────────────────────────── */
+.avatar-wrap {
+  position: relative;
+  margin-bottom: 20px;
+  animation-delay: 0s;
+}
+.avatar {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: linear-gradient(145deg, #281018 0%, #381525 100%);
+  border: 2px solid var(--pink-border);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 0 0 5px rgba(245,139,166,0.06), 0 14px 42px rgba(0,0,0,0.55);
+}
+.avatar svg { width: 50px; height: 50px; }
+
+.ring {
+  position: absolute; border-radius: 50%;
+  border-style: solid; border-color: var(--pink-border);
+  animation: ring-pulse 3s ease-in-out infinite;
+}
+.ring-1 { inset: -7px;  border-width: 1.5px; animation-delay: 0s; }
+.ring-2 { inset: -14px; border-width: 1px; animation-delay: 0.7s; opacity: 0.55; }
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.45; }
+  50%       { transform: scale(1.04); opacity: 1;   }
+}
+
+/* ── IDENTITY ─────────────────────────────────── */
+.identity {
+  text-align: center;
+  margin-bottom: 24px;
+  animation-delay: 0.08s;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px; font-weight: 700;
+  color: var(--text-100);
+  letter-spacing: -0.3px; line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.brand-handle {
+  font-family: 'Mulish', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-45);
+  letter-spacing: 0.7px;
+  margin-bottom: 13px;
+}
+
+/* Primary tagline — "Because Beqa dey Bake." */
+.brand-tagline-primary {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-style: italic; font-weight: 700;
+  color: var(--text-100);
+  line-height: 1.25;
+  margin-bottom: 5px;
+}
+
+/* Supporting tagline — Mulish, warmth register */
+.brand-tagline-support {
+  font-family: 'Mulish', sans-serif;
+  font-size: 13px; font-weight: 400;
+  color: var(--text-70);
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+/* System line badge — mandatory per v2 spec */
+/* Pink = warmth / brand identity — correct. This is not a button. */
+.system-line {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 15px; border-radius: 999px;
+  background: var(--pink-tint);
+  border: 1px solid var(--pink-border);
+  font-family: 'Mulish', sans-serif;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--pink-primary);
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--pink-primary);
+  animation: blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.22} }
+
+/* ── FLAVOUR STRIP ────────────────────────────── */
+.flavours {
+  width: 100%;
+  display: flex; gap: 7px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 26px;
+  animation-delay: 0.14s;
+}
+.flavour-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-dim);
+  font-family: 'Mulish', sans-serif;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-70);
+  white-space: nowrap;
+}
+
+/* ── BUTTONS ──────────────────────────────────── */
+.buttons {
+  width: 100%;
+  display: flex; flex-direction: column; gap: 11px;
+  margin-bottom: 28px;
+  animation-delay: 0.20s;
+}
+
+.link-btn {
+  display: flex; align-items: center;
+  width: 100%; height: 64px; padding: 0 18px;
+  border-radius: 18px;
+  text-decoration: none;
+  font-family: 'Mulish', sans-serif;
+  font-weight: 700; font-size: 15px;
+  position: relative; overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.22s var(--ease-expo),
+    box-shadow 0.22s ease,
+    background 0.22s ease,
+    border-color 0.22s ease;
+}
+.link-btn:hover  { transform: translateY(-3px) scale(1.012); }
+.link-btn:active { transform: scale(0.97); }
+
+.link-btn-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-right: 14px;
+}
+.link-btn-icon svg { width: 20px; height: 20px; }
+
+.link-btn-text { flex: 1; min-width: 0; }
+.link-btn-label { display: block; line-height: 1.2; }
+.link-btn-sub {
+  display: block;
+  font-family: 'Mulish', sans-serif;
+  font-size: 12px; font-weight: 400;
+  opacity: 0.68; margin-top: 2px;
+}
+
+.link-btn-arrow {
+  flex-shrink: 0; opacity: 0.55;
+  display: flex; align-items: center;
+  transition: transform 0.22s var(--ease-expo), opacity 0.2s;
+}
+.link-btn-arrow svg { width: 15px; height: 15px; }
+.link-btn:hover .link-btn-arrow { transform: translateX(4px); opacity: 1; }
+
+/* PRIMARY — Rosewood. v2 law: sole action colour. */
+.btn-order {
+  background: linear-gradient(135deg, var(--rosewood) 0%, var(--rosewood-deep) 100%);
+  color: #fff; border: none;
+  box-shadow: 0 8px 30px var(--rose-glow), 0 2px 8px rgba(0,0,0,0.22);
+}
+.btn-order::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.11) 0%, transparent 55%);
+  pointer-events: none;
+}
+.btn-order:hover {
+  background: linear-gradient(135deg, #D97090 0%, var(--rosewood) 100%);
+  box-shadow: 0 16px 48px rgba(209,102,129,0.48), 0 4px 12px rgba(0,0,0,0.3);
+}
+.btn-order .link-btn-icon { background: rgba(255,255,255,0.18); }
+
+/* SECONDARY — neutral glass. Pink only on icon bg (warmth accent, not interactive). */
+.btn-gallery {
+  background: var(--surface-1); color: var(--text-70);
+  border: 1px solid var(--border-mid);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 22px rgba(0,0,0,0.28);
+}
+.btn-gallery:hover {
+  background: var(--surface-2); color: var(--text-100);
+  border-color: var(--rose-border);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+}
+.btn-gallery .link-btn-icon { background: var(--pink-tint); }
+
+/* TERTIARY — rosewood-tinted outline. Action-coded, still resolves to a purchase. */
+.btn-custom {
+  background: var(--rose-tint);
+  color: rgba(255,255,255,0.88);
+  border: 1.5px solid var(--rose-border);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+}
+.btn-custom:hover {
+  background: rgba(209,102,129,0.22); color: var(--text-100);
+  border-color: rgba(209,102,129,0.55);
+  box-shadow: 0 8px 28px rgba(209,102,129,0.22);
+}
+.btn-custom .link-btn-icon { background: rgba(209,102,129,0.20); }
+
+/* ── SOCIAL PROOF ─────────────────────────────── */
+.proof {
+  width: 100%;
+  background: var(--surface-1);
+  border: 1px solid var(--border-dim);
+  border-radius: 16px;
+  padding: 14px 18px; margin-bottom: 28px;
+  animation-delay: 0.28s;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.proof-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--rosewood) 0%, var(--rosewood-deep) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 15px; font-weight: 700; color: #fff;
+}
+.proof-body { flex: 1; min-width: 0; }
+/* Stars: pink = warmth/emotion. Correct. */
+.proof-stars { color: var(--pink-primary); font-size: 12px; letter-spacing: 1px; margin-bottom: 4px; }
+.proof-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px; font-style: italic;
+  color: var(--text-70); line-height: 1.55;
+}
+.proof-name {
+  margin-top: 5px;
+  font-family: 'Mulish', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--text-45);
+}
+
+/* ── DIVIDER ──────────────────────────────────── */
+.divider {
+  width: 40px; height: 1px;
+  background: var(--border-mid);
+  margin: 0 auto 24px;
+  animation-delay: 0.34s;
+}
+
+/* ── SOCIALS ──────────────────────────────────── */
+.socials {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  margin-bottom: 22px;
+  animation-delay: 0.38s;
+}
+.social-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 999px;
+  text-decoration: none;
+  font-family: 'Mulish', sans-serif;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-70);
+  background: var(--surface-1);
+  border: 1px solid var(--border-dim);
+  transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s var(--ease-expo);
+}
+.social-btn:hover {
+  color: var(--text-100);
+  background: var(--surface-2);
+  border-color: var(--border-mid);
+  transform: translateY(-2px);
+}
+.social-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* ── FOOTER ───────────────────────────────────── */
+.footer-tag {
+  font-family: 'Playfair Display', serif;
+  font-size: 12px; font-style: italic;
+  color: var(--text-25); text-align: center;
+  animation-delay: 0.43s;
+  padding-bottom: 4px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"></div>
+<div class="bg-noise" aria-hidden="true"></div>
+
+<!-- Petals: Primary Pink (#F58BA6) — warmth role, correct per v2 -->
+<div class="petal" aria-hidden="true" style="width:8px;height:11px;background:rgba(245,139,166,0.50);left:9%;animation-duration:15s;animation-delay:0s;"></div>
+<div class="petal" aria-hidden="true" style="width:5px;height:7px;background:rgba(245,139,166,0.38);left:27%;animation-duration:19s;animation-delay:3.5s;"></div>
+<div class="petal" aria-hidden="true" style="width:11px;height:13px;background:rgba(245,139,166,0.30);left:54%;animation-duration:13s;animation-delay:6.5s;"></div>
+<div class="petal" aria-hidden="true" style="width:6px;height:8px;background:rgba(245,139,166,0.44);left:71%;animation-duration:17s;animation-delay:1.8s;"></div>
+<div class="petal" aria-hidden="true" style="width:7px;height:9px;background:rgba(245,139,166,0.38);left:87%;animation-duration:21s;animation-delay:9s;"></div>
+<div class="petal" aria-hidden="true" style="width:4px;height:6px;background:rgba(245,139,166,0.46);left:42%;animation-duration:16s;animation-delay:11s;"></div>
+<div class="petal" aria-hidden="true" style="width:9px;height:10px;background:rgba(245,139,166,0.28);left:62%;animation-duration:24s;animation-delay:5s;"></div>
+
+<main class="card" aria-label="BeqaBakes — order a cake in minutes">
+
+  <!-- Avatar -->
+  <div class="avatar-wrap" aria-hidden="true">
+    <div class="ring ring-2"></div>
+    <div class="ring ring-1"></div>
+    <div class="avatar">
+      <svg viewBox="0 0 181.29504 158.98169" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g transform="translate(-1759.2088,-1124.4241)">
+          <g transform="matrix(0.41401488,0,0,0.41401488,-1850.3791,2243.1779)">
+            <g transform="translate(-909.99998)">
+              <g>
+                <path style="fill:#F58BA6;fill-opacity:1;stroke-width:4.19494;stroke-linecap:square;stroke-linejoin:round" d="m 9628.4982,-2488.8735 v 170.6666 h 355.6739 v -0.1565 c 45.8089,-1.6409 82.2209,-38.9533 82.2209,-85.1768 0,-46.2235 -36.412,-83.5359 -82.2209,-85.1769 v -0.1564 z"/>
+                <path style="fill:#5C2C1D;fill-opacity:1;stroke:none;stroke-width:1.06667;stroke-linecap:square;stroke-linejoin:round" d="m 9628.4986,-2488.8738 v 54.6778 c 0,0 9.9893,30.4398 42.666,30.6757 42.6756,0.308 46.936,-38.5365 42.9502,-85.3535 z"/>
+              </g>
+              <g>
+                <path style="fill:#F58BA6;fill-opacity:1;stroke-width:4.19494;stroke-linecap:square;stroke-linejoin:round" d="m 9628.4982,-2702.2069 v 170.6667 h 355.6739 v -0.1565 c 45.8089,-1.641 82.2209,-38.9533 82.2209,-85.1768 0,-46.2235 -36.412,-83.5359 -82.2209,-85.1769 v -0.1565 z"/>
+                <path style="fill:#5C2C1D;fill-opacity:1;stroke:none;stroke-width:1.06667;stroke-linecap:square;stroke-linejoin:round" d="m 9628.4986,-2702.1873 v 170.6475 h 80.7861 c -2.2672,-17.6565 -4.4988,-35.2177 -5.2002,-51.1104 -1.7055,-38.6459 5.4118,-67.7422 41.7471,-66.2041 77.0995,3.2637 11.2693,110.4802 71.8613,117.3145 h 13.6172 c 86.0727,-7.934 3.1427,-115.4849 85.1885,-117.3145 36.7627,-0.8197 41.7169,33.4915 74.666,32 29.4354,-1.3323 44.1184,-23.594 42.6674,-42.666 -1.383,-18.1623 -8.249,-28.5339 -16.53,-34.54 -10.113,-4.7233 -21.2962,-7.5663 -33.1296,-7.9902 v -0.1368 z"/>
+              </g>
+            </g>
+            <g transform="matrix(0.75716511,0,0,0.75716511,4313.1007,-2344.9883)">
+              <g style="fill:#F58BA6;fill-opacity:1" transform="translate(0,1188)">
+                <path style="fill:#F58BA6;fill-opacity:1;stroke:none;stroke-width:3.68107;stroke-linecap:square;stroke-linejoin:round" d="m 6107.4369,-1540.1325 c 61.0169,22.5029 50.6311,79.192 50.6311,79.192 0,0 51.0638,-27.2626 89.578,21.2047 -5.9107,69.6197 -53.6603,74.8644 -53.6603,74.8644 0,0 35.9178,26.8303 0.8655,91.3092 -72.701,6.491 -85.6833,-32.4559 -85.6833,-32.4559 0,0 -15.146,39.3798 -86.9816,33.3214 -32.023,-58.4204 0,-91.3092 0,-91.3092 0,0 -49.7655,-11.684 -54.9584,-73.1337 31.5903,-47.1693 88.7125,-25.9645 88.7125,-25.9645 0,0 -6.4912,-61.4495 51.4965,-77.0284 z"/>
+                <path style="fill:#F58BA6;fill-opacity:1;stroke:#5C2C1D;stroke-width:8.83457;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1" d="m 6107.4369,-1540.1325 c 61.0169,22.5029 50.6311,79.192 50.6311,79.192 0,0 51.0638,-27.2626 89.578,21.2047 -5.9107,69.6197 -53.6603,74.8644 -53.6603,74.8644 0,0 35.9178,26.8303 0.8655,91.3092 -72.701,6.491 -85.6833,-32.4559 -85.6833,-32.4559 0,0 -15.146,39.3798 -86.9816,33.3214 -32.023,-58.4204 0,-91.3092 0,-91.3092 0,0 -49.7655,-11.684 -54.9584,-73.1337 31.5903,-47.1693 88.7125,-25.9645 88.7125,-25.9645 0,0 -6.4912,-61.4495 51.4965,-77.0284 z"/>
+              </g>
+              <g transform="matrix(2.944857,0,0,2.944857,5252.0997,-6849.3737)" style="fill:#FFE3E9;fill-opacity:1">
+                <g style="fill:#FFE3E9;fill-opacity:1">
+                  <circle style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2256.3777" r="2.5"/>
+                  <g style="fill:#FFE3E9;fill-opacity:1">
+                    <g style="fill:#FFE3E9;fill-opacity:1">
+                      <ellipse style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2244.6311" rx="2.0572872" ry="7.4944034"/>
+                      <ellipse style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2268.1243" rx="2.0572872" ry="7.4944034"/>
+                    </g>
+                  </g>
+                  <g transform="rotate(60,290.89203,2256.3777)" style="fill:#FFE3E9;fill-opacity:1">
+                    <g style="fill:#FFE3E9;fill-opacity:1">
+                      <ellipse style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2244.6311" rx="2.0572872" ry="7.4944034"/>
+                      <ellipse style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2268.1243" rx="2.0572872" ry="7.4944034"/>
+                    </g>
+                  </g>
+                  <g transform="rotate(-60,290.89203,2256.3777)" style="fill:#FFE3E9;fill-opacity:1">
+                    <g style="fill:#FFE3E9;fill-opacity:1">
+                      <ellipse style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2244.6311" rx="2.0572872" ry="7.4944034"/>
+                      <ellipse style="fill:#FFE3E9;fill-opacity:1;stroke:none" cx="290.89203" cy="2268.1243" rx="2.0572872" ry="7.4944034"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Identity -->
+  <div class="identity">
+    <div class="brand-name">BeqaBakes</div>
+    <div class="brand-handle">@beqabakes · Abuja, Nigeria</div>
+    <div class="brand-tagline-primary">Because Beqa dey Bake.</div>
+    <div class="brand-tagline-support">Every box feels like a celebration.</div>
+    <!-- System line: mandatory in all channels. Pink = warmth role. Not a button. -->
+    <div class="system-line">
+      <div class="live-dot" aria-hidden="true"></div>
+      Send a cake in minutes.
+    </div>
+  </div>
+
+  <!-- Flavour pills — warmth personality layer -->
+  <div class="flavours" aria-label="What we make">
+    <div class="flavour-pill">🎂 Birthday cakes</div>
+    <div class="flavour-pill">🍱 Bento boxes</div>
+    <div class="flavour-pill">🎁 Gift sets</div>
+    <div class="flavour-pill">✨ Custom designs</div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="buttons">
+
+    <!-- PRIMARY CTA — Rosewood (#D16681). v2 law: sole action colour. -->
+    <!-- Copy: "Order Now" + "Pick. Pay. Done." — both locked Express mode lines. -->
+    <a href="https://cbl.link/jAijhdw"
+       class="link-btn btn-order"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Order Now — pick, pay and done in under 2 minutes">
+      <div class="link-btn-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M2 2h2.5l1.8 8.5h8.4l1.5-5.5H5.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8.5" cy="16.5" r="1.3" fill="white"/>
+          <circle cx="14.5" cy="16.5" r="1.3" fill="white"/>
+        </svg>
+      </div>
+      <div class="link-btn-text">
+        <span class="link-btn-label">Order Now</span>
+        <span class="link-btn-sub">Pick. Pay. Done. — under 2 minutes.</span>
+      </div>
+      <span class="link-btn-arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </a>
+
+    <!-- SECONDARY — See Our Cakes. Neutral glass. Pink only on icon (warmth, not CTA). -->
+    <a href="https://beqabakes-lookbook.vercel.app"
+       class="link-btn btn-gallery"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="See Our Cakes — browse all cakes, bentos and gift sets">
+      <div class="link-btn-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="3" width="7" height="7" rx="2" stroke="white" stroke-width="1.6"/>
+          <rect x="11" y="3" width="7" height="7" rx="2" stroke="white" stroke-width="1.6"/>
+          <rect x="2" y="12" width="7" height="5" rx="2" stroke="white" stroke-width="1.6"/>
+          <rect x="11" y="12" width="7" height="5" rx="2" stroke="white" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="link-btn-text">
+        <span class="link-btn-label">See Our Cakes</span>
+        <span class="link-btn-sub">Cakes, bentos &amp; gift sets — all in one place</span>
+      </div>
+      <span class="link-btn-arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </a>
+
+    <!-- TERTIARY — Custom Order. Rosewood-tinted: action-coded, resolves to a purchase. -->
+    <!-- Copy: warm + resolves to action — v2 Celebration mode voice rule. -->
+    <a href="https://cbl.link/zqhULGY"
+       class="link-btn btn-custom"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Custom Order — describe your dream cake and we'll make it happen">
+      <div class="link-btn-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M13.5 3.5l3 3L7 16H4v-3L13.5 3.5z" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.5 5.5l3 3" stroke="rgba(255,255,255,0.88)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="link-btn-text">
+        <span class="link-btn-label">Custom Order</span>
+        <span class="link-btn-sub">Describe your dream cake — we'll make it</span>
+      </div>
+      <span class="link-btn-arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </a>
+
+  </div>
+
+  <!-- Social proof — genuine review; "Fast gift. Real smile." echoes locked copy naturally -->
+  <div class="proof" role="blockquote" aria-label="Customer review">
+    <div class="proof-avatar" aria-hidden="true">A</div>
+    <div class="proof-body">
+      <div class="proof-stars" aria-label="5 stars">★★★★★</div>
+      <p class="proof-quote">"I sent it last minute and it arrived beautifully packed. Fast gift. Real smile."</p>
+      <div class="proof-name">Adaeze O. · Lagos</div>
+    </div>
+  </div>
+
+  <div class="divider" aria-hidden="true"></div>
+
+  <div class="socials">
+    <a href="https://instagram.com/beqabakes"
+       target="_blank" rel="noopener noreferrer"
+       class="social-btn"
+       aria-label="Follow BeqaBakes on Instagram">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="17.5" cy="6.5" r="1.1" fill="currentColor"/>
+      </svg>
+      Instagram
+    </a>
+    <a href="https://facebook.com/beqabakes"
+       target="_blank" rel="noopener noreferrer"
+       class="social-btn"
+       aria-label="Follow BeqaBakes on Facebook">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Facebook
+    </a>
+  </div>
+
+  <div class="footer-tag">Because Beqa dey Bake. <span aria-hidden="true">✦</span></div>
+
+</main>
+</body>
+</html>
